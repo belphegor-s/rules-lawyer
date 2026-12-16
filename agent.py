@@ -11,7 +11,7 @@ from tools import SCHEMAS, TOOLS
 client = OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=os.environ["LLM_API_KEY"])
 MODEL = os.environ["LLM_MODEL"]
 AGENT = "Rules Lawyer"
-MAX_STEPS = 5
+MAX_STEPS = 6
 MAX_SEARCHES = 3
 
 history: dict[str, list] = {}
@@ -68,13 +68,11 @@ def run(question: str, conversation_id: str) -> str:
         },
     ):
         for step in range(MAX_STEPS):
-            last = step == MAX_STEPS - 1 or searches >= MAX_SEARCHES
             try:
                 res = client.chat.completions.create(
                     model=MODEL,
                     messages=[{"role": "system", "content": system_prompt()}, *messages],
                     tools=SCHEMAS,
-                    tool_choice="none" if last else "auto",
                 )
             except BadRequestError:
                 continue
@@ -85,8 +83,14 @@ def run(question: str, conversation_id: str) -> str:
                 return msg.content
 
             for call in msg.tool_calls:
+                # The prompt asks for at most 3 searches but gpt-oss ignores it, and it
+                # also ignores tool_choice="none" (Groq then 400s). So enforce the cap
+                # inside the conversation: extra searches get told to stop.
                 searches += call.function.name == "search_rules"
-                result = call_tool(call.function.name, call.function.arguments, seen)
+                if searches > MAX_SEARCHES and call.function.name == "search_rules":
+                    result = "Search limit reached. Answer now from the results above, or say the rules are silent."
+                else:
+                    result = call_tool(call.function.name, call.function.arguments, seen)
                 messages.append({"role": "tool", "tool_call_id": call.id, "content": result})
 
     return f"Gave up after {MAX_STEPS} steps."
