@@ -1,0 +1,14 @@
+[project]
+name = "rules-lawyer"
+version = "0.1.0"
+description = "Ask hackathon rules questions. Traced with Sentry."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.168.1",
+    "fastembed>=0.10.0",
+    "numpy>=2.5.5",
+    "openai>=3.71.0",
+    "sentry-sdk[fastapi,openai]>=3.1.0",
+    "tzdata>=2026.6",
+    "uvicorn>=0.58.0",
+]
