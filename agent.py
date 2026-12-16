@@ -3,7 +3,7 @@ import os
 from datetime import date
 
 import sentry_sdk
-from openai import OpenAI
+from openai import BadRequestError, OpenAI
 from sentry_sdk.ai import set_conversation_id
 
 from tools import SCHEMAS, TOOLS
@@ -12,6 +12,7 @@ client = OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=os.environ["LLM_API
 MODEL = os.environ["LLM_MODEL"]
 AGENT = "Rules Lawyer"
 MAX_STEPS = 5
+MAX_SEARCHES = 3
 
 history: dict[str, list] = {}
 
@@ -22,11 +23,12 @@ def system_prompt() -> str:
         f"Today is {date.today()}. "
         "Search the rules before answering and cite chunk ids like [sentry#3]. "
         "Use convert_time for any timezone math. "
-        "If the rules don't say, say so."
+        "If a search misses, retry with different wording, not the same query. "
+        "Search at most 3 times, then answer. If nothing matched, say the rules are silent."
     )
 
 
-def call_tool(name: str, args: str) -> str:
+def call_tool(name: str, args: str, seen: set[str]) -> str:
     with sentry_sdk.start_span(
         name=f"execute_tool {name}",
         attributes={
@@ -37,7 +39,10 @@ def call_tool(name: str, args: str) -> str:
         },
     ) as span:
         try:
-            result = TOOLS[name](**json.loads(args))
+            kwargs = json.loads(args)
+            if name == "search_rules":
+                kwargs["seen"] = seen
+            result = TOOLS[name](**kwargs)
         except Exception as e:
             span.status = "error"
             span.set_attribute("error.type", type(e).__name__)
@@ -48,8 +53,10 @@ def call_tool(name: str, args: str) -> str:
 
 def run(question: str, conversation_id: str) -> str:
     set_conversation_id(conversation_id)
-    messages = history.setdefault(conversation_id, [])
-    messages.append({"role": "user", "content": question})
+    past = history.setdefault(conversation_id, [])
+    messages = [*past, {"role": "user", "content": question}]
+    seen: set[str] = set()
+    searches = 0
 
     with sentry_sdk.start_span(
         name=f"invoke_agent {AGENT}",
@@ -60,19 +67,26 @@ def run(question: str, conversation_id: str) -> str:
             "gen_ai.request.model": MODEL,
         },
     ):
-        for _ in range(MAX_STEPS):
-            res = client.chat.completions.create(
-                model=MODEL,
-                messages=[{"role": "system", "content": system_prompt()}, *messages],
-                tools=SCHEMAS,
-            )
+        for step in range(MAX_STEPS):
+            last = step == MAX_STEPS - 1 or searches >= MAX_SEARCHES
+            try:
+                res = client.chat.completions.create(
+                    model=MODEL,
+                    messages=[{"role": "system", "content": system_prompt()}, *messages],
+                    tools=SCHEMAS,
+                    tool_choice="none" if last else "auto",
+                )
+            except BadRequestError:
+                continue
             msg = res.choices[0].message
             messages.append(msg.model_dump(exclude_none=True))
             if not msg.tool_calls:
+                past += [{"role": "user", "content": question}, {"role": "assistant", "content": msg.content}]
                 return msg.content
 
             for call in msg.tool_calls:
-                result = call_tool(call.function.name, call.function.arguments)
+                searches += call.function.name == "search_rules"
+                result = call_tool(call.function.name, call.function.arguments, seen)
                 messages.append({"role": "tool", "tool_call_id": call.id, "content": result})
 
     return f"Gave up after {MAX_STEPS} steps."

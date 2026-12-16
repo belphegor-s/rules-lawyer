@@ -1,0 +1,196 @@
+{
+  "info": {
+    "name": "Rules Lawyer",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8765"
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('200', () => pm.response.to.have.status(200));",
+          "console.log(pm.info.requestName, pm.response.responseTime + 'ms', pm.response.json().answer);"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Deadline in IST",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/ask",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"When does the Sentry challenge close in IST?\",\n  \"conversation_id\": \"deadline\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Eligible from India",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/ask",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"Can I enter from India?\",\n  \"conversation_id\": \"india\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Code from before the contest",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/ask",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"Can I use code written before the contest?\",\n  \"conversation_id\": \"prior-code\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Team of 5",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/ask",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"Can my team have 5 people?\",\n  \"conversation_id\": \"team\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Tie-break",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/ask",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"How are ties decided?\",\n  \"conversation_id\": \"ties\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Follow-up: prizes",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/ask",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"and what do winners get?\",\n  \"conversation_id\": \"ties\"\n}"
+        }
+      }
+    },
+    {
+      "name": "How many entries",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/ask",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"How many entries can I submit?\",\n  \"conversation_id\": \"entries\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Non-English post",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/ask",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"Can I write my submission post in Hindi?\",\n  \"conversation_id\": \"language\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Open source license",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/ask",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"Does my repo need an open source license?\",\n  \"conversation_id\": \"license\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Not in the rules",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/ask",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"When is the Twilio hackathon deadline?\",\n  \"conversation_id\": \"twilio\"\n}"
+        }
+      }
+    }
+  ]
+}

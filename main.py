@@ -2,6 +2,8 @@ import os
 
 import sentry_sdk
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
+from openai import RateLimitError
 from pydantic import BaseModel
 
 from agent import run
@@ -19,3 +21,8 @@ class Ask(BaseModel):
 @app.post("/ask")
 def ask(body: Ask):
     return {"answer": run(body.question, body.conversation_id)}
+
+
+@app.exception_handler(RateLimitError)
+def rate_limited(request, exc):
+    return JSONResponse({"error": "Model rate limit hit, try again in a minute."}, status_code=429)
