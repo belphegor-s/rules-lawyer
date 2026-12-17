@@ -63,7 +63,7 @@ These three attributes did most of the debugging below. I could search spans by 
 
 ### Bug 1: a confident wrong answer
 
-The question that matters most for this contest: *can I use code written before the contest?* The rules say no. Rule (v) says development must start during the Entry Period. My agent said:
+The question that matters most for this contest: *can I use code written before the contest?* The rules say no: clause (iv) of the [DEV Official Hackathon Rules](https://dev.to/page/official-hackathon-rules) says development must start "during, and not prior to, the Entry Period". My agent said:
 
 > "...the rules neither forbid nor explicitly permit its use... you can safely assume the rules do not prohibit such use."
 
@@ -108,7 +108,7 @@ Same 10 questions, before vs after the fixes (tokens from `sum(gen_ai.usage.tota
 
 ![After: correct answer citing dev-official#8, 3 LLM calls, 3.2K tokens](https://raw.githubusercontent.com/belphegor-s/rules-lawyer/main/docs/after-prior-code.png)
 
-The prior-code question now costs about the same as the wrong answer did, and it's right.
+The prior-code question now costs about the same as the wrong answer did, and it's right. One thing it still gets wrong: it labels the clause "(v)" when it's "(iv)". The chunk id is correct, so a reader can check it in one click. That's the point of citing chunks.
 
 ![After: ties plus a follow-up, 3.1K tokens, 0 errors](https://raw.githubusercontent.com/belphegor-s/rules-lawyer/main/docs/after-ties.png)
 
