@@ -1,5 +1,7 @@
 *This is a submission for the [Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry-2026-12-02)*
 
+I built an agent to read hackathon rules for me. The first thing it did was tell me I could reuse old code in this contest, which would have disqualified me. Here's how Sentry traces showed me why it got that wrong, and the three bugs I fixed along the way.
+
 ## What I Built
 
 Before I enter a hackathon I have the same questions every time. When does it close in my timezone? Can I enter from India? Can I reuse code I already have? The answers are in the official rules, spread across two pages of legal text.
