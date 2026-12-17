@@ -21,7 +21,7 @@ Repo: https://github.com/belphegor-s/rules-lawyer
 
 ## Demo
 
-<!-- TODO: video link (Loom/YouTube): Postman request -> answer -> same conversation in Sentry -->
+{% embed https://www.loom.com/share/18942f4dd5aa42daad105b99e54ca54f %}
 
 Run it yourself:
 
@@ -111,6 +111,10 @@ Same 10 questions, before vs after the fixes (tokens from `sum(gen_ai.usage.tota
 The prior-code question now costs about the same as the wrong answer did, and it's right. One thing it still gets wrong: it labels the clause "(v)" when it's "(iv)". The chunk id is correct, so a reader can check it in one click. That's the point of citing chunks.
 
 ![After: ties plus a follow-up, 3.1K tokens, 0 errors](https://raw.githubusercontent.com/belphegor-s/rules-lawyer/main/docs/after-ties.png)
+
+## What's still broken
+
+It still misses the prior-code question sometimes. In one run today it searched "code written before contest", "source code written" and "preexisting code", and `rag.chunk_ids` never included `dev-official#8`, so it said the rules are silent. The model isn't the problem there; retrieval is. The rules say "not prior to", people say "before", and a small embedding model doesn't connect the two. Better retrieval is next, and the span attributes already show exactly which chunks each search found.
 
 ## What I'd tell someone tracing their first agent
 
